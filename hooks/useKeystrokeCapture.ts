@@ -42,6 +42,8 @@ export function useKeystrokeCapture({
         return;
       }
 
+      if (e.repeat) return;
+
       // Guard against double-fire after completion
       if (isCompleteRef.current) return;
 

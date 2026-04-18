@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model TypingSession {
+  id            String           @id @default(cuid())
+  participantId String
+  wpm           Float
+  accuracy      Float
+  elapsedMs     Int
+  quoteText     String
+  createdAt     DateTime         @default(now())
+  features      SessionFeature[]
+
+  @@map("typing_sessions")
+}
+
+model SessionFeature {
+  id          String        @id @default(cuid())
+  sessionId   String
+  session     TypingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  windowIndex Int
+  meanHold    Float
+  stdHold     Float
+  meanFlight  Float
+  stdFlight   Float
+  keystrokes  Int
+  holdE       Float
+  holdT       Float
+  holdA       Float
+  holdO       Float
+  holdI       Float
+  digraphTi   Float
+  digraphIe   Float
+  digraphOa   Float
+  digraphAn   Float
+  digraphNl   Float
+  createdAt   DateTime      @default(now())
+
+  @@map("session_features")
+}

@@ -4,11 +4,12 @@ import { SessionResult } from '@/types';
 
 interface SummaryProps {
   result: SessionResult;
-  dbStatus: 'submitting' | 'saved' | 'error';
+  dbStatus: 'submitting' | 'saved' | 'error' | 'skipped';
+  dbMessage: string | null;
   onRestart: () => void;
 }
 
-export default function Summary({ result, dbStatus, onRestart }: SummaryProps) {
+export default function Summary({ result, dbStatus, dbMessage, onRestart }: SummaryProps) {
   const timeSeconds = (result.totalTimeMs / 1000).toFixed(1);
   const previewEvents = result.rawData.slice(0, 10);
 
@@ -16,6 +17,7 @@ export default function Summary({ result, dbStatus, onRestart }: SummaryProps) {
     submitting: { text: 'Saving to database...', color: 'text-dim' },
     saved: { text: 'Saved to database', color: 'text-correct' },
     error: { text: 'Failed to save to database', color: 'text-incorrect' },
+    skipped: { text: 'Session skipped — not enough keystrokes for a feature window', color: 'text-dim' },
   };
 
   const status = statusConfig[dbStatus];
@@ -39,8 +41,9 @@ export default function Summary({ result, dbStatus, onRestart }: SummaryProps) {
       </div>
 
       {/* DB Status */}
-      <div className="text-center">
+      <div className="text-center space-y-1">
         <span className={`text-sm ${status.color}`}>{status.text}</span>
+        {dbMessage ? <p className="text-dim text-xs">{dbMessage}</p> : null}
       </div>
 
       {/* Keystroke Preview */}
@@ -50,6 +53,18 @@ export default function Summary({ result, dbStatus, onRestart }: SummaryProps) {
         </p>
         <pre className="text-text text-xs overflow-x-auto">
           {JSON.stringify(previewEvents, null, 2)}
+        </pre>
+      </div>
+
+      <div className="bg-surface rounded-lg p-4">
+        <p className="text-dim text-xs uppercase tracking-widest mb-3">
+          Feature windows (50 keydowns each, µs){' '}
+          <span className="text-dim normal-case">
+            ({result.featureWindows.length} row{result.featureWindows.length === 1 ? '' : 's'})
+          </span>
+        </p>
+        <pre className="text-text text-xs overflow-x-auto max-h-64">
+          {JSON.stringify(result.featureWindows, null, 2)}
         </pre>
       </div>
 
